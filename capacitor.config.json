@@ -1,0 +1,15 @@
+{
+  "appId": "kz.stu.gps",
+  "appName": "Stu kz",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  },
+  "plugins": {
+    "BackgroundGeolocation": {
+      "backgroundMessage": "GPS бақылау қосулы — орын жіберілуде.",
+      "backgroundTitle": "Stu kz"
+    }
+  }
+}

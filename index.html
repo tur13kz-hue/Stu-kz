@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="Stu kz" />
+  <meta name="apple-mobile-web-app-title" content="Stu kz" />
+  <title>Stu kz</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --text: #0f172a;
+      --primary: #3b82f6;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(56, 189, 248, 0.28), transparent 36%),
+        radial-gradient(circle at 90% 8%, rgba(99, 102, 241, 0.26), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.18), transparent 42%),
+        linear-gradient(155deg, #070d1f 0%, #0f1c3f 44%, #162952 100%);
+      background-attachment: fixed;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: #fff;
+      background: rgba(7, 13, 31, 0.78);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #34d399, #38bdf8);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.9);
+    }
+    .topbar h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .wrap {
+      max-width: 1140px;
+      margin: 18px auto;
+      padding: 0 14px 36px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card-student {
+      background:
+        radial-gradient(circle at 96% 6%, rgba(16, 185, 129, 0.20), transparent 40%),
+        radial-gradient(circle at 4% 96%, rgba(56, 189, 248, 0.18), transparent 42%),
+        linear-gradient(165deg, rgba(255, 255, 255, 0.95), rgba(240, 253, 250, 0.90));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.28);
+    }
+
+    .card-login {
+      background:
+        radial-gradient(circle at 92% 10%, rgba(245, 158, 11, 0.24), transparent 44%),
+        linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.88));
+      backdrop-filter: blur(16px);
+      color: #f8fafc;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.42);
+    }
+
+    .card-admin {
+      background:
+        radial-gradient(circle at 8% 8%, rgba(59, 130, 246, 0.16), transparent 42%),
+        radial-gradient(circle at 94% 12%, rgba(99, 102, 241, 0.16), transparent 44%),
+        linear-gradient(165deg, rgba(255, 255, 255, 0.96), rgba(239, 246, 255, 0.92));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.28);
+    }
+
+    .panel-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(248, 250, 252, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+
+    button, a.btn, label.btn {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.16s ease, box-shadow 0.22s ease, filter 0.2s ease;
+    }
+
+    button:hover, a.btn:hover, label.btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    button:active, a.btn:active, label.btn:active { transform: translateY(0) scale(0.97); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 11px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 55%, #1d4ed8 100%);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.36);
+    }
+    .btn-light {
+      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.14);
+      box-shadow: 0 8px 18px rgba(2, 6, 23, 0.22);
+    }
+    .btn-ok {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(16, 185, 129, 0.36);
+    }
+    .btn-wa {
+      background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(22, 163, 74, 0.30);
+    }
+    .btn-call {
+      background: linear-gradient(135deg, #2dd4bf 0%, #0f766e 100%);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.30);
+    }
+    .btn-warn {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.14);
+      box-shadow: 0 10px 22px rgba(245, 158, 11, 0.35);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #fb7185 0%, #ef4444 55%, #b91c1c 100%);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(239, 68, 68, 0.34);
+    }
+    .btn-del {
+      background: linear-gradient(135deg, #fb7185 0%, #ef4444 55%, #b91c1c 100%);
+      color: #fff;
+      min-width: 32px;
+      padding: 6px 10px;
+      font-weight: 800;
+      box-shadow: 0 6px 14px rgba(239, 68, 68, 0.28);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    input, select {
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 14px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      background: #fff;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
+    }
+
+    .photo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .stu-avatar-preview {
+      width: 62px;
+      height: 62px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 3px solid #10b981;
+      background: #e2e8f0;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+    }
+
+    .map-photo-marker {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 3px solid #16a34a;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.45);
+    }
+
+    .map-photo-marker.outside {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.28);
+    }
+
+    .map-photo-marker img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tbl-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid #cbd5e1;
+      vertical-align: middle;
+      margin-right: 7px;
+    }
+
+    #map {
+      height: 430px;
+      border-radius: 16px;
+      margin-top: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    .hidden { display: none; }
+    .status {
+      font-size: 13px;
+      color: #334155;
+      margin-top: 10px;
+      padding: 11px 14px;
+      background: rgba(248, 250, 252, 0.92);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+    .card-login .status {
+      background: rgba(15, 23, 42, 0.68);
+      color: #e2e8f0;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+    .alert-box {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      font-weight: 800;
+    }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+    .stat-box {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      color: #1e3a8a;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid #93c5fd;
+    }
+    .badge { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .conn-ok { background: #dcfce7; color: #166534; }
+    .conn-err { background: #fee2e2; color: #991b1b; }
+    .b-bar { background: #dcfce7; color: #166534; }
+    .b-out { background: #dc3545; color: #fff; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 9px 7px; text-align: left; vertical-align: middle; }
+    .code-pill {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 1px 0;
+    }
+    tr.selected-row { background: #eff6ff; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1>Stu kz</h1>
+    </div>
+    <div class="tabs">
+      <button class="btn-light" onclick="showTab('student')">Оқушы</button>
+      <button class="btn-warn" onclick="showTab('adminLogin')">Админ</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div id="tab-student" class="card-student">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0;">Ашық кіру — оқушы белгілеуі</h3>
+        <span id="fbBadgeStu" class="badge conn-err">Firebase: қосылуда...</span>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <input id="stuCode" type="password" placeholder="Код" />
+        <input id="stuName" placeholder="Аты-жөніңіз" />
+        <input id="stuGroup" placeholder="Тобыңыз (мыс: 4-25)" />
+        <input id="stuPhone" type="tel" placeholder="Телефон нөмірі (мыс: 87011234567)" />
+      </div>
+      <div class="photo-row">
+        <img id="stuPhotoPreview" class="stu-avatar-preview" alt="Сурет" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23cbd5e1'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%230f172a' font-size='20' font-family='sans-serif'%3E%2B%3C/text%3E%3C/svg%3E" />
+        <label class="btn btn-light btn-sm" for="stuPhotoInput">Өз суретін қою</label>
+        <input id="stuPhotoInput" type="file" accept="image/*" capture="user" class="hidden" onchange="handleStudentPhotoChange(event)" />
+        <span id="stuPhotoHint" style="font-size:12px; color:#475569;">Сурет таңдалмаған</span>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-ok" onclick="studentCheckIn()">Тіркелу</button>
+        <button class="btn-primary" id="btnLiveShare" onclick="toggleStudentLiveGPS()">Қосу</button>
+      </div>
+      <div id="stuStatus" class="status">Кодты, аты-жөніңізді, суретіңізді және нөміріңізді жазып, «Тіркелу» немесе «Қосу» басыңыз.</div>
+    </div>
+
+    <div id="tab-adminLogin" class="card-login hidden">
+      <h3 style="margin-top:0;">Админ панеліне кіру</h3>
+      <div class="row" style="max-width:440px;">
+        <input id="adminPass" type="password" placeholder="Админ паролін енгізіңіз" />
+        <button class="btn-primary" onclick="loginAdmin()">Кіру</button>
+      </div>
+      <div id="adminLoginStatus" class="status hidden"></div>
+    </div>
+
+    <div id="tab-admin" class="hidden">
+      <div class="card-admin">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3 style="margin:0;">Stu kz — Басқару және настройка</h3>
+          <span id="fbBadgeAdm" class="badge conn-err">Firebase: қосылуда...</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box" id="statTotal">Барлығы: 0</div>
+          <div class="stat-box" id="statMyGps">GPS: анықталуда...</div>
+          <div class="stat-box" id="statFence">Шекара: орнатылмаған</div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-title">Мониторинг баптауы (авто-жаңарту: 1 мин)</div>
+          <div class="row" style="margin-bottom:0;">
+            <select id="groupFilter" onchange="renderAdmin()">
+              <option value="">Барлық топтар</option>
+            </select>
+            <button class="btn-primary" onclick="refreshAllLocations()">Жаңарту</button>
+            <button class="btn-light" onclick="toggleAllTracks()">Барлық трек</button>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-title">Шекара настройкасы (дөңгелек)</div>
+          <div class="row">
+            <input id="fenceLat" type="number" step="any" placeholder="Ортасы Lat (мыс: 43.2974)" />
+            <input id="fenceLng" type="number" step="any" placeholder="Ортасы Lng (мыс: 68.2517)" />
+            <input id="fenceRadius" type="number" min="20" max="50000" placeholder="Радиус (метр, мыс: 500)" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-warn" id="btnDrawCircle" onclick="toggleCircleDraw()">Дөңгелек сызу</button>
+            <button class="btn-ok" onclick="saveGeofence()">Шекараны сақтау</button>
+            <button class="btn-danger" onclick="clearGeofence()">Шекараны өшіру</button>
+          </div>
+        </div>
+
+        <div id="adminAlert" class="status alert-box hidden"></div>
+        <div id="adminStatus" class="status">Картада сіздің нақты GPS орныңыз және оқушылардың жүрген жолы (трек) көрсетіледі. Әр 1 минут сайын автоматты жаңарады.</div>
+
+        <div id="map"></div>
+      </div>
+
+      <div class="card-admin" style="margin-top:14px; overflow-x:auto;">
+        <strong>Тіркелген оқушылар тізімі</strong>
+        <table style="margin-top:8px;">
+          <thead>
+            <tr>
+              <th>Аты-жөні / Топ</th>
+              <th>Нөмір</th>
+              <th>Күйі</th>
+              <th>Кодтары</th>
+              <th>Уақыт</th>
+              <th>Код &amp; Байланыс &amp; GPS</th>
+            </tr>
+          </thead>
+          <tbody id="adminList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAx_KMoc1FAWr7ZI_6i9eQ_cC3Q4hHpBv0",
+      authDomain: "stu-g-903b4.firebaseapp.com",
+      databaseURL: "https://stu-g-903b4-default-rtdb.firebaseio.com",
+      projectId: "stu-g-903b4",
+      storageBucket: "stu-g-903b4.firebasestorage.app",
+      messagingSenderId: "283002407921",
+      appId: "1:283002407921:web:b75e3d5b96ba9cc800d250",
+      measurementId: "G-63LN1X1ERM"
+    };
+
+    const DB_ROOT = "stu_gps_v2";
+    const ADMIN_PASS = "2020";
+    const DEFAULT_ENTRY_CODE = "1234";
+    const DEFAULT_STOP_CODE = "5678";
+    const AUTO_SYNC_MS = 60000;
+
+    let remoteAdminPass = null;
+    let records = [];
+    let tracksMap = {};
+    let geofence = null;
+    let selectedKey = null;
+    let showAllTracks = true;
+    let myCoords = null;
+    let centeredOnMeOnce = false;
+
+    let map, markersLayer, tracksLayer, myMarker, fenceCircle, fenceCenterMarker;
+    let drawingCircle = false;
+    let circleCenterDraft = null;
+    let draftRadiusCircle = null;
+    let db = null, fbReady = false;
+
+    let studentWatchId = null;
+    let nativeWatcherId = null;
+    let activeStudentKey = null;
+    let activeStudentMeta = null;
+    let studentPhotoBase64 = "";
+    let lastTrackPoint = null;
+    let wakeLockSentinel = null;
+    let alertedKeys = new Set();
+
+    let studentAutoTimer = null;
+    let adminAutoTimer = null;
+
+    let lastGlobalRefreshSeen = Date.now();
+    let lastStudentPingSeen = Date.now();
+    let studentPingRef = null;
+
+    function isCapacitorNative() {
+      return Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+    }
+
+    function getBackgroundGeolocationPlugin() {
+      const plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
+      return plugins.BackgroundGeolocation || null;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizePhone(raw) {
+      let digits = (raw || "").replace(/\D/g, "");
+      if (digits.startsWith("8") && digits.length === 11) digits = "7" + digits.slice(1);
+      if (digits.length === 10) digits = "7" + digits;
+      return digits;
+    }
+
+    function setFbBadge(text, ok) {
+      ["fbBadgeStu", "fbBadgeAdm"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        el.className = "badge " + (ok ? "conn-ok" : "conn-err");
+      });
+    }
+
+    function handleStudentPhotoChange(event) {
+      const file = event.target.files && event.target.files[0];
+      const hint = document.getElementById("stuPhotoHint");
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 180;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+          studentPhotoBase64 = canvas.toDataURL("image/jpeg", 0.72);
+          const preview = document.getElementById("stuPhotoPreview");
+          if (preview) preview.src = studentPhotoBase64;
+          if (hint) hint.textContent = "Сурет дайын";
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getInitials(name) {
+      const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "ST";
+      return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
+    }
+
+    function createStudentMarkerIcon(r, outside) {
+      const cls = "map-photo-marker" + (outside ? " outside" : "");
+      const html = r.photo
+        ? `<div class="${cls}"><img src="${r.photo}" alt="${escapeHtml(r.name || "")}" /></div>`
+        : `<div class="${cls}">${escapeHtml(getInitials(r.name))}</div>`;
+      return L.divIcon({
+        html,
+        className: "",
+        iconSize: [46, 46],
+        iconAnchor: [23, 23],
+        popupAnchor: [0, -24]
+      });
+    }
+
+    function playAlarmSound() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        [0, 0.25, 0.5].forEach(offset => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.value = 880;
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + 0.2);
+        });
+      } catch (_) {}
+    }
+
+    function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function isOutsideFence(r) {
+      if (!geofence || typeof r.lat !== "number" || typeof r.lng !== "number") return false;
+      if (typeof geofence.lat === "number" && typeof geofence.lng === "number") {
+        const dist = calcDistanceMeters(geofence.lat, geofence.lng, r.lat, r.lng);
+        return dist > Number(geofence.radius || 0);
+      }
+      return false;
+    }
+
+    function findMatchingStudent(name, group, phone, code) {
+      const byPhone = records.find(r =>
+        normalizePhone(r.phone) === phone &&
+        String(r.name || "").trim().toLowerCase() === name.toLowerCase() &&
+        String(r.group || "").trim().toLowerCase() === group.toLowerCase()
+      );
+      if (byPhone) {
+        const expected = String(byPhone.entryCode || DEFAULT_ENTRY_CODE).trim();
+        return { record: byPhone, ok: code === expected, expected };
+      }
+      return { record: null, ok: code === DEFAULT_ENTRY_CODE, expected: DEFAULT_ENTRY_CODE };
+    }
+
+    async function enableWakeLock() {
+      try {
+        if ("wakeLock" in navigator && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+        }
+      } catch (_) {}
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (_) {}
+    }
+
+    function forceSendFreshStudentGPS(reasonText) {
+      if (!activeStudentMeta || !navigator.geolocation) return;
+      const st = document.getElementById("stuStatus");
+      if (st) st.textContent = reasonText || "Админ сұрауы бойынша жаңа GPS алынуда...";
+      navigator.geolocation.getCurrentPosition(
+        pos => pushStudentPosition(activeStudentMeta, pos, isLiveActive()),
+        err => { if (st) st.textContent = "GPS жаңарту қатесі: " + err.message; },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    }
+
+    function isLiveActive() {
+      return studentWatchId !== null || nativeWatcherId !== null;
+    }
+
+    function startStudentAutoSync() {
+      if (studentAutoTimer) clearInterval(studentAutoTimer);
+      studentAutoTimer = setInterval(() => {
+        if (!isLiveActive() || !activeStudentMeta) return;
+        forceSendFreshStudentGPS("1 минуттық авто-жаңарту — жаңа GPS жіберілуде...");
+      }, AUTO_SYNC_MS);
+    }
+
+    function stopStudentAutoSync() {
+      if (studentAutoTimer) {
+        clearInterval(studentAutoTimer);
+        studentAutoTimer = null;
+      }
+    }
+
+    function startAdminAutoRefresh() {
+      if (adminAutoTimer) clearInterval(adminAutoTimer);
+      adminAutoTimer = setInterval(() => {
+        const adminTab = document.getElementById("tab-admin");
+        if (!adminTab || adminTab.classList.contains("hidden")) return;
+        if (!fbReady || !db) return;
+        db.ref(`${DB_ROOT}/refreshRequest`).set(Date.now()).catch(() => {});
+        Promise.all([
+          db.ref(`${DB_ROOT}/records`).once("value"),
+          db.ref(`${DB_ROOT}/tracks`).once("value")
+        ]).then(([recSnap, trkSnap]) => {
+          records = Object.entries(recSnap.val() || {}).map(([key, item]) => ({ key, ...item }));
+          tracksMap = trkSnap.val() || {};
+          checkGeofenceAlerts();
+          renderAdmin();
+        }).catch(() => {});
+      }, AUTO_SYNC_MS);
+    }
+
+    function bindStudentPingListener(key) {
+      if (!fbReady || !db || !key) return;
+      if (studentPingRef) {
+        studentPingRef.off();
+        studentPingRef = null;
+      }
+      lastStudentPingSeen = Date.now();
+      studentPingRef = db.ref(`${DB_ROOT}/records/${key}/pingAt`);
+      studentPingRef.on("value", snap => {
+        const val = Number(snap.val() || 0);
+        if (val > lastStudentPingSeen) {
+          lastStudentPingSeen = val;
+          forceSendFreshStudentGPS("Админ жаңарту сұрады — жаңа GPS жіберілуде...");
+        }
+      });
+    }
+
+    try {
+      const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+      db = app.database();
+      fbReady = true;
+
+      db.ref(".info/connected").on("value", snap => {
+        const online = snap.val() === true;
+        setFbBadge(online ? "Firebase: қосулы" : "Firebase: байланыс жоқ", online);
+      });
+
+      db.ref(`${DB_ROOT}/adminPass`).on("value", snap => {
+        const val = snap.val();
+        remoteAdminPass = val ? String(val).trim() : null;
+      });
+
+      db.ref(`${DB_ROOT}/geofence`).on("value", snap => {
+        geofence = snap.exists() ? snap.val() : null;
+        updateFenceUI();
+        drawGeofence();
+        renderAdmin();
+      });
+
+      db.ref(`${DB_ROOT}/records`).on("value", snap => {
+        const val = snap.val() || {};
+        records = Object.entries(val).map(([key, item]) => ({ key, ...item }));
+        checkGeofenceAlerts();
+        renderAdmin();
+      });
+
+      db.ref(`${DB_ROOT}/tracks`).on("value", snap => {
+        tracksMap = snap.val() || {};
+        renderAdmin();
+      });
+
+      db.ref(`${DB_ROOT}/refreshRequest`).on("value", snap => {
+        const val = Number(snap.val() || 0);
+        if (val > lastGlobalRefreshSeen && activeStudentMeta) {
+          lastGlobalRefreshSeen = val;
+          forceSendFreshStudentGPS("Админ жалпы жаңарту жіберді — жаңа GPS алынуда...");
+        }
+      });
+    } catch (e) {
+      fbReady = false;
+      setFbBadge("Firebase қатесі", false);
+      const st = document.getElementById("stuStatus");
+      if (st) st.textContent = "Firebase қатесі: " + (e && e.message ? e.message : e);
+      console.error(e);
+    }
+
+    function refreshAllLocations() {
+      const statusEl = document.getElementById("adminStatus");
+      if (!fbReady || !db) {
+        statusEl.textContent = "Firebase байланысы жоқ.";
+        return;
+      }
+      statusEl.textContent = "Барлық оқушыға жаңарту сұрауы жіберілді...";
+      db.ref(`${DB_ROOT}/refreshRequest`).set(Date.now()).catch(() => {});
+
+      Promise.all([
+        db.ref(`${DB_ROOT}/records`).once("value"),
+        db.ref(`${DB_ROOT}/tracks`).once("value")
+      ]).then(([recSnap, trkSnap]) => {
+        const val = recSnap.val() || {};
+        records = Object.entries(val).map(([key, item]) => ({ key, ...item }));
+        tracksMap = trkSnap.val() || {};
+        checkGeofenceAlerts();
+        renderAdmin();
+        if (map) {
+          map.invalidateSize();
+          if (selectedKey) {
+            const selRec = records.find(r => r.key === selectedKey);
+            if (selRec && typeof selRec.lat === "number") map.setView([selRec.lat, selRec.lng], 16);
+          }
+        }
+        statusEl.textContent = `Жаңартылды (${new Date().toLocaleTimeString("kk-KZ")}). Келесі авто-жаңарту 1 минуттан кейін.`;
+      }).catch(err => {
+        statusEl.textContent = "Жаңарту қатесі: " + err.message;
+      });
+    }
+
+    function pingSingleStudent(key) {
+      const r = records.find(item => item.key === key);
+      if (!r || !fbReady || !db) return;
+      selectedKey = key;
+      const statusEl = document.getElementById("adminStatus");
+      statusEl.textContent = `${r.name} телефонынан жаңа GPS сұралды...`;
+      db.ref(`${DB_ROOT}/records/${key}/pingAt`).set(Date.now())
+        .then(() => db.ref(`${DB_ROOT}/records/${key}`).once("value"))
+        .then(snap => {
+          if (snap.exists() && map) {
+            const d = snap.val();
+            if (typeof d.lat === "number" && typeof d.lng === "number") {
+              map.setView([d.lat, d.lng], 16);
+            }
+          }
+          renderAdmin();
+        })
+        .catch(err => { statusEl.textContent = "Қате: " + err.message; });
+    }
+
+    function updateFenceUI() {
+      const el = document.getElementById("statFence");
+      if (!el) return;
+      if (geofence && typeof geofence.lat === "number") {
+        el.textContent = `Шекара: ${Math.round(geofence.radius)} м`;
+        document.getElementById("fenceLat").value = geofence.lat;
+        document.getElementById("fenceLng").value = geofence.lng;
+        document.getElementById("fenceRadius").value = geofence.radius;
+      } else {
+        el.textContent = "Шекара: орнатылмаған";
+      }
+    }
+
+    function drawGeofence() {
+      if (!map) return;
+      [fenceCircle, fenceCenterMarker].forEach(layer => {
+        if (layer) map.removeLayer(layer);
+      });
+      fenceCircle = fenceCenterMarker = null;
+      if (!geofence || typeof geofence.lat !== "number" || typeof geofence.lng !== "number") return;
+
+      fenceCircle = L.circle([geofence.lat, geofence.lng], {
+        radius: Number(geofence.radius || 500),
+        color: "#dc2626",
+        weight: 2,
+        fillColor: "#f87171",
+        fillOpacity: 0.14
+      }).addTo(map);
+
+      fenceCenterMarker = L.circleMarker([geofence.lat, geofence.lng], {
+        radius: 6, color: "#991b1b", fillColor: "#ef4444", fillOpacity: 1
+      }).addTo(map).bindPopup(`Шекара ортасы (${Math.round(geofence.radius)} м)`);
+    }
+
+    function toggleCircleDraw() {
+      drawingCircle = !drawingCircle;
+      circleCenterDraft = null;
+      if (draftRadiusCircle && map) {
+        map.removeLayer(draftRadiusCircle);
+        draftRadiusCircle = null;
+      }
+      const btn = document.getElementById("btnDrawCircle");
+      btn.textContent = drawingCircle ? "Сызуды тоқтату" : "Дөңгелек сызу";
+      document.getElementById("adminStatus").textContent = drawingCircle
+        ? "1-басу: дөңгелек ортасы. 2-басу: радиус нүктесі (шекара автоматты сақталады)."
+        : "Дөңгелек сызу тоқтатылды.";
+    }
+
+    function saveGeofence() {
+      const lat = parseFloat(document.getElementById("fenceLat").value);
+      const lng = parseFloat(document.getElementById("fenceLng").value);
+      const radius = parseFloat(document.getElementById("fenceRadius").value);
+      if (Number.isNaN(lat) || Number.isNaN(lng) || Number.isNaN(radius) || radius < 20) {
+        document.getElementById("adminStatus").textContent = "Lat, Lng және радиусты (≥20 м) дұрыс енгізіңіз.";
+        return;
+      }
+      const data = { type: "circle", lat, lng, radius };
+      geofence = data;
+      alertedKeys.clear();
+      drawGeofence();
+      updateFenceUI();
+      if (fbReady && db) {
+        db.ref(`${DB_ROOT}/geofence`).set(data)
+          .then(() => { document.getElementById("adminStatus").textContent = `Шекара сақталды: ${radius} м`; })
+          .catch(err => { document.getElementById("adminStatus").textContent = "Қате: " + err.message; });
+      }
+    }
+
+    function clearGeofence() {
+      geofence = null;
+      circleCenterDraft = null;
+      drawingCircle = false;
+      document.getElementById("btnDrawCircle").textContent = "Дөңгелек сызу";
+      if (draftRadiusCircle && map) {
+        map.removeLayer(draftRadiusCircle);
+        draftRadiusCircle = null;
+      }
+      alertedKeys.clear();
+      drawGeofence();
+      updateFenceUI();
+      if (fbReady && db) db.ref(`${DB_ROOT}/geofence`).remove();
+      document.getElementById("adminAlert").classList.add("hidden");
+      document.getElementById("adminStatus").textContent = "Шекара өшірілді.";
+    }
+
+    function checkGeofenceAlerts() {
+      const alertEl = document.getElementById("adminAlert");
+      if (!alertEl) return;
+      if (!geofence) {
+        alertEl.classList.add("hidden");
+        return;
+      }
+      const violators = records.filter(isOutsideFence);
+      if (!violators.length) {
+        alertEl.classList.add("hidden");
+        return;
+      }
+      const names = violators.map(r => {
+        const d = Math.round(calcDistanceMeters(geofence.lat, geofence.lng, r.lat, r.lng));
+        return `${r.name} (${r.group}, ${d} м)`;
+      });
+      alertEl.classList.remove("hidden");
+      alertEl.textContent = `СИГНАЛ! Шекарадан асқан оқушылар: ${names.join(", ")}`;
+
+      let shouldBeep = false;
+      violators.forEach(v => {
+        const sigKey = `${v.key}_${v.createdAt || v.time || ""}`;
+        if (!alertedKeys.has(sigKey)) {
+          alertedKeys.add(sigKey);
+          shouldBeep = true;
+        }
+      });
+      if (shouldBeep) playAlarmSound();
+    }
+
+    function showTab(name) {
+      document.getElementById("tab-student").classList.toggle("hidden", name !== "student");
+      document.getElementById("tab-adminLogin").classList.toggle("hidden", name !== "adminLogin");
+      document.getElementById("tab-admin").classList.toggle("hidden", name !== "admin");
+      if (name === "admin") {
+        initMap();
+        startTrackingMe();
+        startAdminAutoRefresh();
+        drawGeofence();
+        renderAdmin();
+        setTimeout(() => map && map.invalidateSize(), 150);
+      }
+    }
+
+    function initMap() {
+      if (map) return;
+      map = L.map("map").setView([43.2974, 68.2517], 13);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(map);
+      tracksLayer = L.layerGroup().addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
+
+      map.on("click", e => {
+        if (!drawingCircle) return;
+        if (!circleCenterDraft) {
+          circleCenterDraft = { lat: e.latlng.lat, lng: e.latlng.lng };
+          document.getElementById("fenceLat").value = circleCenterDraft.lat.toFixed(6);
+          document.getElementById("fenceLng").value = circleCenterDraft.lng.toFixed(6);
+          if (draftRadiusCircle) map.removeLayer(draftRadiusCircle);
+          draftRadiusCircle = L.circle([circleCenterDraft.lat, circleCenterDraft.lng], {
+            radius: 50,
+            color: "#2563eb",
+            weight: 2,
+            dashArray: "6,6",
+            fillOpacity: 0.08
+          }).addTo(map);
+          document.getElementById("adminStatus").textContent = "Ортасы белгіленді. Енді радиус нүктесін басыңыз.";
+          return;
+        }
+        const radius = Math.max(20, Math.round(calcDistanceMeters(
+          circleCenterDraft.lat, circleCenterDraft.lng,
+          e.latlng.lat, e.latlng.lng
+        )));
+        document.getElementById("fenceRadius").value = radius;
+        drawingCircle = false;
+        circleCenterDraft = null;
+        if (draftRadiusCircle) {
+          map.removeLayer(draftRadiusCircle);
+          draftRadiusCircle = null;
+        }
+        document.getElementById("btnDrawCircle").textContent = "Дөңгелек сызу";
+        saveGeofence();
+      });
+    }
+
+    function startTrackingMe() {
+      if (!navigator.geolocation || window._gpsWatchStarted) return;
+      window._gpsWatchStarted = true;
+      navigator.geolocation.watchPosition(
+        pos => {
+          myCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          document.getElementById("statMyGps").textContent =
+            `GPS: ${myCoords.lat.toFixed(5)}, ${myCoords.lng.toFixed(5)}`;
+          if (map) {
+            if (!myMarker) {
+              myMarker = L.circleMarker([myCoords.lat, myCoords.lng], {
+                radius: 9, color: "#1d4ed8", fillColor: "#3b82f6", fillOpacity: 0.95
+              }).addTo(map).bindPopup("Сіздің GPS орныңыз");
+            } else {
+              myMarker.setLatLng([myCoords.lat, myCoords.lng]);
+            }
+            if (!centeredOnMeOnce) {
+              centeredOnMeOnce = true;
+              map.setView([myCoords.lat, myCoords.lng], 15);
+            }
+          }
+        },
+        () => {
+          document.getElementById("statMyGps").textContent = "GPS: рұқсат жоқ";
+        },
+        { enableHighAccuracy: true, maximumAge: 3000 }
+      );
+    }
+
+    function toggleAllTracks() {
+      showAllTracks = !showAllTracks;
+      document.getElementById("adminStatus").textContent = showAllTracks
+        ? "Барлық оқушының трегі көрсетілуде."
+        : "Тек таңдалған оқушының трегі көрсетілуде.";
+      renderAdmin();
+    }
+
+    function goToStudentGPS(key) {
+      selectedKey = key;
+      const r = records.find(item => item.key === key);
+      if (!r || typeof r.lat !== "number" || typeof r.lng !== "number") return;
+      if (map) map.setView([r.lat, r.lng], 16);
+      document.getElementById("adminStatus").textContent =
+        `GPS ашылды: ${r.name} (${r.lat.toFixed(5)}, ${r.lng.toFixed(5)})`;
+      renderAdmin();
+      const url = `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`;
+      window.open(url, "_blank", "noopener");
+    }
+
+    function pushStudentPosition(meta, pos, isLive = false) {
+      const existing = activeStudentKey ? records.find(r => r.key === activeStudentKey) : null;
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      const nowTime = new Date().toLocaleTimeString("kk-KZ");
+      const nowTs = Date.now();
+      const photoToSave = studentPhotoBase64 || (existing && existing.photo) || "";
+
+      const rec = {
+        name: meta.name,
+        group: meta.group,
+        phone: meta.phone,
+        photo: photoToSave,
+        lat,
+        lng,
+        accuracy: Math.round(pos.coords.accuracy || 0),
+        live: isLive,
+        entryCode: (existing && existing.entryCode) || meta.entryCode || DEFAULT_ENTRY_CODE,
+        stopCode: (existing && existing.stopCode) || meta.stopCode || DEFAULT_STOP_CODE,
+        time: nowTime,
+        createdAt: nowTs
+      };
+
+      if (!fbReady || !db) {
+        document.getElementById("stuStatus").textContent = "Firebase байланысы жоқ — дерек сақталмады.";
+        return;
+      }
+
+      const saveTrackPoint = key => {
+        const movedEnough =
+          !lastTrackPoint ||
+          calcDistanceMeters(lastTrackPoint.lat, lastTrackPoint.lng, lat, lng) >= 5;
+        if (movedEnough) {
+          lastTrackPoint = { lat, lng };
+          db.ref(`${DB_ROOT}/tracks/${key}`).push({
+            lat,
+            lng,
+            time: nowTime,
+            createdAt: nowTs
+          }).catch(() => {});
+        }
+      };
+
+      if (activeStudentKey) {
+        db.ref(`${DB_ROOT}/records/${activeStudentKey}`).update(rec)
+          .then(() => {
+            saveTrackPoint(activeStudentKey);
+            document.getElementById("stuStatus").textContent =
+              `${isLive ? "GPS жаңарды" : "Нақты GPS-пен тіркелді"}: ${meta.name} (±${rec.accuracy} м, ${rec.time})`;
+          })
+          .catch(err => { document.getElementById("stuStatus").textContent = "Firebase қатесі: " + err.message; });
+      } else {
+        const ref = db.ref(`${DB_ROOT}/records`).push();
+        activeStudentKey = ref.key;
+        bindStudentPingListener(activeStudentKey);
+        ref.set(rec)
+          .then(() => {
+            saveTrackPoint(activeStudentKey);
+            document.getElementById("stuStatus").textContent = `Нақты GPS-пен тіркелді: ${meta.name} (+${meta.phone}, ±${rec.accuracy} м)`;
+          })
+          .catch(err => { document.getElementById("stuStatus").textContent = "Firebase қатесі: " + err.message; });
+      }
+    }
+
+    function applyExistingStudentPhoto(record) {
+      if (!record || !record.photo || studentPhotoBase64) return;
+      const preview = document.getElementById("stuPhotoPreview");
+      const hint = document.getElementById("stuPhotoHint");
+      if (preview) preview.src = record.photo;
+      if (hint) hint.textContent = "Сақталған сурет бар";
+    }
+
+    function studentCheckIn() {
+      const code = document.getElementById("stuCode").value.trim();
+      const name = document.getElementById("stuName").value.trim();
+      const group = document.getElementById("stuGroup").value.trim();
+      const phone = normalizePhone(document.getElementById("stuPhone").value);
+      const st = document.getElementById("stuStatus");
+
+      if (!name || !group || phone.length < 10) {
+        st.textContent = "Аты-жөніңізді, тобыңызды және дұрыс телефон нөмірін жазыңыз.";
+        return;
+      }
+      const check = findMatchingStudent(name, group, phone, code);
+      if (!check.ok) {
+        st.textContent = "Қате код! Бұл оқушыға тағайындалған жеке кодты енгізіңіз.";
+        return;
+      }
+      if (!navigator.geolocation) {
+        st.textContent = "Бұл құрылғыда нақты GPS қолданбайды.";
+        return;
+      }
+
+      if (check.record) {
+        activeStudentKey = check.record.key;
+        bindStudentPingListener(activeStudentKey);
+        applyExistingStudentPhoto(check.record);
+      }
+      activeStudentMeta = {
+        name,
+        group,
+        phone,
+        entryCode: (check.record && check.record.entryCode) || code || DEFAULT_ENTRY_CODE,
+        stopCode: (check.record && check.record.stopCode) || DEFAULT_STOP_CODE
+      };
+      st.textContent = "Нақты GPS координаттары алынуда...";
+      navigator.geolocation.getCurrentPosition(
+        pos => pushStudentPosition(activeStudentMeta, pos, false),
+        err => { st.textContent = "GPS қатесі: " + err.message; },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    }
+
+    async function toggleStudentLiveGPS() {
+      const btn = document.getElementById("btnLiveShare");
+      const st = document.getElementById("stuStatus");
+
+      if (isLiveActive()) {
+        const currentRec = activeStudentKey ? records.find(r => r.key === activeStudentKey) : null;
+        const requiredStop = String((currentRec && currentRec.stopCode) || (activeStudentMeta && activeStudentMeta.stopCode) || DEFAULT_STOP_CODE).trim();
+        const entered = prompt("Өшіру үшін осы оқушының кодын енгізіңіз:");
+        if (entered === null) return;
+        if (entered.trim() !== requiredStop) {
+          st.textContent = "Өшіру коды қате! GPS өшірілмеді.";
+          return;
+        }
+        if (studentWatchId !== null) {
+          navigator.geolocation.clearWatch(studentWatchId);
+          studentWatchId = null;
+        }
+        if (nativeWatcherId !== null) {
+          const bgGeo = getBackgroundGeolocationPlugin();
+          if (bgGeo && typeof bgGeo.removeWatcher === "function") {
+            try { await bgGeo.removeWatcher({ id: nativeWatcherId }); } catch (_) {}
+          }
+          nativeWatcherId = null;
+        }
+        stopStudentAutoSync();
+        await releaseWakeLock();
+        btn.textContent = "Қосу";
+        st.textContent = "Өшірілді.";
+        return;
+      }
+
+      const code = document.getElementById("stuCode").value.trim();
+      const name = document.getElementById("stuName").value.trim();
+      const group = document.getElementById("stuGroup").value.trim();
+      const phone = normalizePhone(document.getElementById("stuPhone").value);
+      if (!name || !group || phone.length < 10) {
+        st.textContent = "Алдымен аты-жөн, топ және нөмірді дұрыс толтырыңыз.";
+        return;
+      }
+      const check = findMatchingStudent(name, group, phone, code);
+      if (!check.ok) {
+        st.textContent = "Қате код! Бұл оқушыға тағайындалған жеке кодты енгізіңіз.";
+        return;
+      }
+
+      if (check.record) {
+        activeStudentKey = check.record.key;
+        bindStudentPingListener(activeStudentKey);
+        applyExistingStudentPhoto(check.record);
+      }
+      activeStudentMeta = {
+        name,
+        group,
+        phone,
+        entryCode: (check.record && check.record.entryCode) || code || DEFAULT_ENTRY_CODE,
+        stopCode: (check.record && check.record.stopCode) || DEFAULT_STOP_CODE
+      };
+      lastTrackPoint = null;
+      await enableWakeLock();
+
+      const bgGeo = isCapacitorNative() ? getBackgroundGeolocationPlugin() : null;
+      if (bgGeo && typeof bgGeo.addWatcher === "function") {
+        try {
+          nativeWatcherId = await bgGeo.addWatcher(
+            {
+              backgroundMessage: "GPS бақылау қосулы — орын жіберілуде.",
+              backgroundTitle: "Stu kz",
+              requestPermissions: true,
+              stale: false,
+              distanceFilter: 0
+            },
+            (location, error) => {
+              if (error) {
+                st.textContent = "Фондық GPS қатесі: " + (error.message || error.code || error);
+                return;
+              }
+              if (location) {
+                pushStudentPosition(
+                  activeStudentMeta,
+                  { coords: { latitude: location.latitude, longitude: location.longitude, accuracy: location.accuracy || 0 } },
+                  true
+                );
+              }
+            }
+          );
+          startStudentAutoSync();
+          btn.textContent = "Өшіру";
+          st.textContent = "Қосулы (APK фондық режим, 1 мин) — экран өшсе де жүрген жолыңыз трекпен жазылады.";
+          return;
+        } catch (err) {
+          st.textContent = "Фондық GPS қосылмады, веб режимге өтуде: " + (err.message || err);
+        }
+      }
+
+      studentWatchId = navigator.geolocation.watchPosition(
+        pos => pushStudentPosition(activeStudentMeta, pos, true),
+        err => { st.textContent = "GPS қатесі: " + err.message; },
+        { enableHighAccuracy: true, maximumAge: 3000 }
+      );
+      startStudentAutoSync();
+      btn.textContent = "Өшіру";
+      st.textContent = "Қосулы (веб режим, 1 мин) — жүрген жолыңыз трекпен жазылып отырады.";
+    }
+
+    function getActiveAdminPass() {
+      return remoteAdminPass || ADMIN_PASS;
+    }
+
+    function loginAdmin() {
+      const pass = document.getElementById("adminPass").value.trim();
+      const errEl = document.getElementById("adminLoginStatus");
+      if (pass === getActiveAdminPass()) {
+        errEl.classList.add("hidden");
+        showTab("admin");
+      } else {
+        errEl.classList.remove("hidden");
+        errEl.textContent = "Админ паролі қате!";
+      }
+    }
+
+    function editStudentEntryCode(key) {
+      const r = records.find(item => item.key === key);
+      if (!r) return;
+      const current = String(r.entryCode || DEFAULT_ENTRY_CODE);
+      const next = prompt(`${r.name} үшін жаңа кіру коды (≥3 таңба):`, current);
+      if (next === null) return;
+      const clean = next.trim();
+      if (clean.length < 3) {
+        document.getElementById("adminStatus").textContent = "Кіру коды кемінде 3 таңбадан тұруы керек.";
+        return;
+      }
+      if (fbReady && db) {
+        db.ref(`${DB_ROOT}/records/${key}/entryCode`).set(clean)
+          .then(() => { document.getElementById("adminStatus").textContent = `${r.name} кіру коды өзгертілді: ${clean}`; });
+      }
+    }
+
+    function editStudentStopCode(key) {
+      const r = records.find(item => item.key === key);
+      if (!r) return;
+      const current = String(r.stopCode || DEFAULT_STOP_CODE);
+      const next = prompt(`${r.name} үшін жаңа өшіру коды (≥3 таңба):`, current);
+      if (next === null) return;
+      const clean = next.trim();
+      if (clean.length < 3) {
+        document.getElementById("adminStatus").textContent = "Өшіру коды кемінде 3 таңбадан тұруы керек.";
+        return;
+      }
+      if (fbReady && db) {
+        db.ref(`${DB_ROOT}/records/${key}/stopCode`).set(clean)
+          .then(() => { document.getElementById("adminStatus").textContent = `${r.name} өшіру коды өзгертілді: ${clean}`; });
+      }
+    }
+
+    function deleteStudent(key) {
+      const r = records.find(item => item.key === key);
+      const label = r ? `${r.name} (${r.group || ""})` : "оқушыны";
+      if (!confirm(`${label} тізімнен және базадан өшірілсін бе?`)) return;
+
+      if (selectedKey === key) selectedKey = null;
+      records = records.filter(item => item.key !== key);
+      if (tracksMap && tracksMap[key]) delete tracksMap[key];
+      renderAdmin();
+
+      const statusEl = document.getElementById("adminStatus");
+      if (!fbReady || !db) {
+        if (statusEl) statusEl.textContent = "Тізімнен өшірілді (Firebase байланысы жоқ).";
+        return;
+      }
+
+      Promise.all([
+        db.ref(`${DB_ROOT}/records/${key}`).remove(),
+        db.ref(`${DB_ROOT}/tracks/${key}`).remove()
+      ]).then(() => {
+        if (statusEl) statusEl.textContent = `${label} өшірілді.`;
+      }).catch(err => {
+        if (statusEl) statusEl.textContent = "Өшіру қатесі: " + err.message;
+      });
+    }
+
+    function getTrackPoints(key) {
+      const raw = tracksMap && tracksMap[key];
+      if (!raw) return [];
+      return Object.values(raw)
+        .filter(p => typeof p.lat === "number" && typeof p.lng === "number")
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+        .map(p => [p.lat, p.lng]);
+    }
+
+    function renderAdmin() {
+      const sel = document.getElementById("groupFilter");
+      const currentVal = sel.value;
+      const groups = [...new Set(records.map(r => r.group).filter(Boolean))];
+      sel.innerHTML = `<option value="">Барлық топтар</option>` +
+        groups.map(g => `<option value="${escapeHtml(g)}" ${g === currentVal ? "selected" : ""}>${escapeHtml(g)}</option>`).join("");
+
+      const filtered = currentVal ? records.filter(r => r.group === currentVal) : records;
+      document.getElementById("statTotal").textContent = `Барлығы: ${filtered.length}`;
+
+      if (markersLayer) markersLayer.clearLayers();
+      if (tracksLayer) tracksLayer.clearLayers();
+      const tbody = document.getElementById("adminList");
+      tbody.innerHTML = "";
+
+      filtered.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).forEach(r => {
+        const outside = isOutsideFence(r);
+        const pts = getTrackPoints(r.key);
+
+        if (tracksLayer && pts.length >= 2 && (showAllTracks || r.key === selectedKey)) {
+          const isSelected = r.key === selectedKey;
+          L.polyline(pts, {
+            color: outside ? "#dc2626" : (isSelected ? "#1d4ed8" : "#0ea5e9"),
+            weight: isSelected ? 5 : 3,
+            opacity: isSelected ? 0.95 : 0.7
+          }).addTo(tracksLayer);
+        }
+
+        if (markersLayer && typeof r.lat === "number" && typeof r.lng === "number") {
+          const accText = r.accuracy ? ` (±${r.accuracy} м)` : "";
+          const m = L.marker([r.lat, r.lng], {
+            icon: createStudentMarkerIcon(r, outside)
+          }).addTo(markersLayer)
+            .bindPopup(`<b>${escapeHtml(r.name)}</b> (${escapeHtml(r.group)})${accText}<br>Нүктелер: ${pts.length}<br>${outside ? "<b style='color:#dc2626'>Шекарадан асты!</b><br>" : ""}${escapeHtml(r.phone || "")}<br><button onclick="pingSingleStudent('${escapeHtml(r.key)}')">Жаңарту</button> <button onclick="goToStudentGPS('${escapeHtml(r.key)}')">GPS бару</button>`);
+          m.on("click", () => {
+            selectedKey = r.key;
+            if (map) map.setView([r.lat, r.lng], 16);
+            renderAdmin();
+          });
+        }
+
+        const badgeClass = outside ? "b-out" : "b-bar";
+        const statusLabel = outside ? "Шекарадан асты" : "Ішінде";
+        const phoneClean = normalizePhone(r.phone);
+        const waHref = phoneClean ? `https://wa.me/${phoneClean}` : "#";
+        const telHref = phoneClean ? `tel:+${phoneClean}` : "#";
+        const entryCodeVal = escapeHtml(r.entryCode || DEFAULT_ENTRY_CODE);
+        const stopCodeVal = escapeHtml(r.stopCode || DEFAULT_STOP_CODE);
+
+        const tr = document.createElement("tr");
+        if (r.key === selectedKey) tr.classList.add("selected-row");
+        tr.innerHTML = `
+          <td style="cursor:pointer;" onclick="selectedKey='${escapeHtml(r.key)}'; if(map) map.setView([${r.lat},${r.lng}],16); renderAdmin();">${r.photo ? `<img class="tbl-avatar" src="${r.photo}" alt="${escapeHtml(r.name || "")}" />` : ""}<b>${escapeHtml(r.name)}</b><br><small>${escapeHtml(r.group)}${r.live ? " • GPS" : ""} • ${pts.length} нүкте</small></td>
+          <td>${phoneClean ? "+" + escapeHtml(phoneClean) : "—"}</td>
+          <td><span class="badge ${badgeClass}">${escapeHtml(statusLabel)}</span></td>
+          <td>
+            <div class="code-pill">Кіру: ${entryCodeVal}</div><br>
+            <div class="code-pill">Өшіру: ${stopCodeVal}</div>
+          </td>
+          <td>${escapeHtml(r.time || "")}</td>
+          <td style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">
+            <button class="btn-primary btn-sm" onclick="pingSingleStudent('${escapeHtml(r.key)}')">Жаңарту</button>
+            <button class="btn-ok btn-sm" onclick="editStudentEntryCode('${escapeHtml(r.key)}')">Код</button>
+            <button class="btn-warn btn-sm" onclick="editStudentStopCode('${escapeHtml(r.key)}')">Өшіру код</button>
+            <button class="btn-primary btn-sm" onclick="goToStudentGPS('${escapeHtml(r.key)}')">GPS бару</button>
+            ${phoneClean ? `<a class="btn btn-wa btn-sm" href="${waHref}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+            ${phoneClean ? `<a class="btn btn-call btn-sm" href="${telHref}">SIM</a>` : ""}
+            <button class="btn-del btn-sm" title="Өшіру" onclick="deleteStudent('${escapeHtml(r.key)}')">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>
