@@ -22,7 +22,7 @@ jobs:
 
       - name: Add and sync iOS platform
         run: |
-          npm install @capacitor/ios
+          npm install @capacitor/ios @capacitor/cli @capacitor/core
           npx cap add ios || true
           npx cap sync ios
 
